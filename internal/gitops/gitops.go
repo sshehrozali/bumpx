@@ -1,0 +1,81 @@
+package gitops
+
+import (
+	"context"
+	"fmt"
+	"os"
+	"os/exec"
+	"strings"
+
+	"github.com/google/go-github/v39/github"
+	"golang.org/x/oauth2"
+)
+
+func CloneOrPull(repoSlug, path string) error {
+	token := os.Getenv("GITHUB_TOKEN")
+	if token == "" {
+		return fmt.Errorf("GITHUB_TOKEN is not set")
+	}
+
+	repoURL := fmt.Sprintf("https://%s@github.com/%s.git", token, repoSlug)
+
+	if _, err := os.Stat(path); os.IsNotExist(err) {
+		fmt.Println("Cloning", repoSlug)
+
+        cmd := exec.Command("git", "clone", repoURL, path)
+
+        cmd.Stderr = os.Stderr
+        cmd.Stdout = os.Stdout
+
+        if err := cmd.Run(); err != nil {
+            return fmt.Errorf("git clone failed: %w", err)
+        }
+	}
+
+	fmt.Println("Pulling latest in", path)
+	return exec.Command("git", "-C", path, "pull").Run()
+}
+
+func CreateBranch(path, branch string) error {
+	cmd := exec.Command("git", "checkout", "-b", branch)
+	cmd.Dir = path
+	return cmd.Run()
+}
+
+func CommitAndPush(path, branch, version string) error {
+	cmds := [][]string{
+		{"git", "add", "pom.xml"},
+		{"git", "commit", "-m", fmt.Sprintf("chore: bump platform-sdk to %s", version)},
+		{"git", "push", "--set-upstream", "origin", branch},
+	}
+	for _, cmd := range cmds {
+		c := exec.Command(cmd[0], cmd[1:]...)
+		c.Dir = path
+		if err := c.Run(); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func CreatePullRequest(repoSlug, branch, version string) error {
+	ctx := context.Background()
+	token := os.Getenv("GITHUB_TOKEN")
+	ts := oauth2.StaticTokenSource(&oauth2.Token{AccessToken: token})
+	tc := oauth2.NewClient(ctx, ts)
+	client := github.NewClient(tc)
+
+	parts := strings.Split(repoSlug, "/")
+	owner := parts[0]
+	repo := parts[1]
+
+	pr := &github.NewPullRequest{
+		Title: github.String(fmt.Sprintf("chore: bump platform-sdk to %s", version)),
+		Head:  github.String(branch),
+		Base:  github.String("master"),
+		Body:  github.String("Auto-generated bump to platform-sdk v" + version),
+	}
+
+	_, _, err := client.PullRequests.Create(ctx, owner, repo, pr)
+	return err
+}
