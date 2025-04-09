@@ -36,12 +36,12 @@ func main() {
     wg.Wait()
 
     if err := os.RemoveAll("repos"); err != nil {
-        log.Printf("⚠️ Failed to delete repos folder: %v", err)
+        log.Printf("> ⚠️ Failed to delete repos folder: %v", err)
     }
 
     println()
-    log.Print("🧹 Cleaned up local repos cache")
+    log.Print("> 🧹 Cleaned up local repos cache")
 
     println()
-    log.Println("🎉 All repositories processed.")
+    log.Println("> 🎉 All repositories processed.")
 }
