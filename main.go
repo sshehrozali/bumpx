@@ -38,7 +38,9 @@ func main() {
     if err := os.RemoveAll("repos"); err != nil {
         log.Printf("⚠️ Failed to delete repos folder: %v", err)
     }
-    log.Print("\n🧹 Cleaned up local repos cache")
+
+    println()
+    log.Print("🧹 Cleaned up local repos cache")
 
     println()
     log.Println("🎉 All repositories processed.")
