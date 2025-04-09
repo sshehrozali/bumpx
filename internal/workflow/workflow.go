@@ -1,7 +1,6 @@
 package workflow
 
 import (
-    "fmt"
     "log"
     "path/filepath"
 	"sync"
@@ -13,10 +12,9 @@ import (
 func Execute(repoName string, repoUrl string, sdkVersion string, wg *sync.WaitGroup) {
 	defer wg.Done()
 
-	fmt.Println("⏳ Processing:", repoName)
 	localPath := filepath.Join("repos", repoName)
 
-	if err := gitops.CloneOrPull(repoUrl, localPath); err != nil {
+	if err := gitops.CloneOrPull(repoName, repoUrl, localPath); err != nil {
 		log.Printf("❌ Git clone/pull failed for %s: %v", repoName, err)
 		return
 	}

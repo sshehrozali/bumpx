@@ -11,7 +11,7 @@ import (
 	"golang.org/x/oauth2"
 )
 
-func CloneOrPull(repoSlug, path string) error {
+func CloneOrPull(repoName string, repoSlug string, path string) error {
 	token := os.Getenv("GITHUB_TOKEN")
 	if token == "" {
 		return fmt.Errorf("GITHUB_TOKEN is not set")
@@ -20,12 +20,9 @@ func CloneOrPull(repoSlug, path string) error {
 	repoURL := fmt.Sprintf("https://%s@github.com/%s.git", token, repoSlug)
 
 	if _, err := os.Stat(path); os.IsNotExist(err) {
-		fmt.Println("Cloning", repoSlug)
+		fmt.Println("> ⏳ Cloning", repoName)
 
         cmd := exec.Command("git", "clone", repoURL, path)
-
-        cmd.Stderr = os.Stderr
-        cmd.Stdout = os.Stdout
 
         if err := cmd.Run(); err != nil {
             return fmt.Errorf("git clone failed: %w", err)
