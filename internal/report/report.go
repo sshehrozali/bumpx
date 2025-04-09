@@ -9,7 +9,7 @@ const (
 )
 
 type RepoResult struct {
-    Name   string
+    RepoName   string
     Status RepoStatus
     Error  string // if failed
 }
@@ -18,8 +18,8 @@ type RunReport struct {
     Results []RepoResult
 }
 
-func (r *RunReport) Add(name string, status RepoStatus, err error) {
-    result := RepoResult{Name: name, Status: status}
+func (r *RunReport) Add(repoName string, status RepoStatus, err error) {
+    result := RepoResult{RepoName: repoName, Status: status}
     if err != nil {
         result.Error = err.Error()
     }

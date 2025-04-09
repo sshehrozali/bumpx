@@ -7,15 +7,17 @@ import (
 
     "github.com/bazaartechnologies/sdk-version-bumper/internal/gitops"
     "github.com/bazaartechnologies/sdk-version-bumper/internal/util"
+	"github.com/bazaartechnologies/sdk-version-bumper/internal/report"
 )
 
-func Execute(repoName string, repoUrl string, sdkVersion string, wg *sync.WaitGroup) {
+func Execute(repoName string, repoUrl string, sdkVersion string, wg *sync.WaitGroup, reportWriter *report.RunReport) {
 	defer wg.Done()
 
 	localPath := filepath.Join("repos", repoName)
 
 	if err := gitops.CloneOrPull(repoName, repoUrl, localPath); err != nil {
 		log.Printf("❌ Git clone/pull failed for %s: %v", repoName, err)
+		reportWriter.Add(repoName, report.StatusFailed, err)
 		return
 	}
 
@@ -27,16 +29,19 @@ func Execute(repoName string, repoUrl string, sdkVersion string, wg *sync.WaitGr
 
 	if (err != nil) {
 		log.Printf("> ❌ Error while checking branch on remote origin for %s: %v", repoName, err)
+		reportWriter.Add(repoName, report.StatusFailed, err)
 		return
 	}
 
 	if exists {
 		log.Printf("> ⚠️ Branch %s already exists on remote origin for %s. Skipping...", branch, repoName)
+		reportWriter.Add(repoName, report.StatusSkipped, nil)
 		return
 	}
 
 	if err := gitops.CreateBranch(localPath, branch); err != nil {
 		log.Printf("> ❌ Branch creation failed: %v", err)
+		reportWriter.Add(repoName, report.StatusFailed, err)
 		return
 	}
 
@@ -45,6 +50,7 @@ func Execute(repoName string, repoUrl string, sdkVersion string, wg *sync.WaitGr
 	pomPath := filepath.Join(localPath, "pom.xml")
 	if err := util.UpdateSDKVersion(pomPath, "com.bazaar.api", "platform-sdk", sdkVersion); err != nil {
 		log.Printf("> ❌ POM update failed: %v", err)
+		reportWriter.Add(repoName, report.StatusFailed, err)
 		return
 	}
 
@@ -52,6 +58,7 @@ func Execute(repoName string, repoUrl string, sdkVersion string, wg *sync.WaitGr
 
 	if err := gitops.CommitAndPush(localPath, branch, sdkVersion); err != nil {
 		log.Printf("> ❌ Git commit/push failed for %s: %v", repoName, err)
+		reportWriter.Add(repoName, report.StatusFailed, err)
 		return
 	}
 
@@ -59,10 +66,12 @@ func Execute(repoName string, repoUrl string, sdkVersion string, wg *sync.WaitGr
 
 	if err := gitops.CreatePullRequest(repoUrl, branch, sdkVersion); err != nil {
 		log.Printf("> ❌ GitHub PR creation failed: %v", err)
+		reportWriter.Add(repoName, report.StatusFailed, err)
 		return
 	}
 
 	log.Printf("> 🏁 Github PR created!")
+	reportWriter.Add(repoName, report.StatusUpdated, nil)
 	println()
 
 }

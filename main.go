@@ -7,6 +7,7 @@ import (
     "os"
 
     "github.com/bazaartechnologies/sdk-version-bumper/internal/workflow"
+    "github.com/bazaartechnologies/sdk-version-bumper/internal/report"
 )
 
 var repos = map[string]string{
@@ -24,17 +25,21 @@ func main() {
         os.Exit(1)
     }
 
+    // Declared waitgroup and report
     var wg sync.WaitGroup
-
+    var report report.RunReport
+    
     for repoName, repoUrl := range repos {
         wg.Add(1)
 
-        go workflow.Execute(repoName, repoUrl, *sdkVersion, &wg)
+        go workflow.Execute(repoName, repoUrl, *sdkVersion, &wg, &report)
         println()
     }
 
+    // Block main() thread until all goroutines finishes
     wg.Wait()
 
+    // Clear cloned repo locally
     if err := os.RemoveAll("repos"); err != nil {
         log.Printf("> ⚠️ Failed to delete repos folder: %v", err)
     }

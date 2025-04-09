@@ -1,13 +1,15 @@
 package util
 
 import (
+    "fmt"
+
     "github.com/beevik/etree"
 )
 
 func UpdateSDKVersion(pomPath, groupId, artifactId, newVersion string) error {
     doc := etree.NewDocument()
     if err := doc.ReadFromFile(pomPath); err != nil {
-        return err
+        return fmt.Errorf("error reading pom.xml file: %w", err)
     }
 
     for _, dep := range doc.FindElements("//dependency") {

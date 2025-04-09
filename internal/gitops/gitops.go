@@ -35,10 +35,12 @@ func CloneOrPull(repoName string, repoSlug string, path string) error {
 
 func BranchExistsRemote(path, branch string) (bool, error) {
     cmd := exec.Command("git", "ls-remote", "--heads", "origin", branch)
+    
     cmd.Dir = path
     out, err := cmd.Output()
+    
     if err != nil {
-        return false, err
+        return false, fmt.Errorf("git branch checking failed: %w", err)
     }
     return len(out) > 0, nil
 }
@@ -58,8 +60,9 @@ func CommitAndPush(path, branch, version string) error {
 	for _, cmd := range cmds {
 		c := exec.Command(cmd[0], cmd[1:]...)
 		c.Dir = path
+
 		if err := c.Run(); err != nil {
-			return err
+			return fmt.Errorf("git commit/push failed: %w", err)
 		}
 	}
 	return nil
@@ -84,5 +87,5 @@ func CreatePullRequest(repoSlug, branch, version string) error {
 	}
 
 	_, _, err := client.PullRequests.Create(ctx, owner, repo, pr)
-	return err
+	return fmt.Errorf("error creating pull request: %w", err)
 }
