@@ -4,6 +4,7 @@ import (
     "flag"
     "log"
     "sync"
+    "os"
 
     "github.com/bazaartechnologies/sdk-version-bumper/internal/workflow"
 )
@@ -19,7 +20,8 @@ func main() {
     flag.Parse()
 
     if *sdkVersion == "" {
-        log.Fatal("Please provide --version")
+        log.Printf("Please provide --version")
+        os.Exit(1)
     }
 
     var wg sync.WaitGroup
@@ -32,6 +34,11 @@ func main() {
     }
 
     wg.Wait()
+
+    if err := os.RemoveAll("repos"); err != nil {
+        log.Printf("⚠️ Failed to delete repos folder: %v", err)
+    }
+    log.Print("\n🧹 Cleaned up local repos cache")
 
     println()
     log.Println("🎉 All repositories processed.")
