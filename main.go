@@ -13,7 +13,26 @@ import (
 var repos = map[string]string{
     "bazaar-document-service": "bazaartechnologies/bazaar-document-service",
     "bazaar-identity-service": "bazaartechnologies/bazaar-identity-service",
-    // "bazaar-notification-service": "bazaartechnologies/bazaar-notification-service",
+    "bazaar-notification-service": "bazaartechnologies/bazaar-notification",
+    "bazaar-order-service": "bazaartechnologies/bazaar-order-service",
+    "bazaar-promo-service": "bazaartechnologies/bazaar-promo",
+    "payments-aggregator": "bazaartechnologies/payments-aggregator",
+    "customer-campaign-service": "bazaartechnologies/customer-campaign-service",
+    "bazaar-payments-transaction": "bazaartechnologies/bazaar-payments-transaction",
+    "khata-service": "bazaartechnologies/khata-service",
+    "bazaar-game-service": "bazaartechnologies/bazaar-game-service",
+    "bazaar-deposit-service": "bazaartechnologies/bazaar-deposit-service",
+    "procurement-service": "bazaartechnologies/procurement-service",
+    "care-reporting-service": "bazaartechnologies/care-reporting-service",
+    "bazaar-inventory-service": "bazaartechnologies/bazaar-inventory-service",
+    "inventory-ledger": "bazaartechnologies/inventory-ledger",
+    "bazaar-lending-service": "bazaartechnologies/bazaar-lending-service",
+    "bazaar-recommendation-service": "bazaartechnologies/bazaar-recommendation-service",
+    "bazaar-customer-app-bff": "bazaartechnologies/bazaar-customer-app-bff",
+    "bazaar-fulfilment-service": "bazaartechnologies/bazaar-fulfilment-service",
+    "care-aggregator-service": "bazaartechnologies/care-aggregator-service",
+    "invoice-service": "bazaartechnologies/invoice-service",
+    "inventory-audit": "bazaartechnologies/inventory-audit",
 }
 
 func main() {
@@ -50,5 +69,6 @@ func main() {
     println()
     log.Println("> 🎉 All repositories processed.")
 
+    log.Println("> 📊 Summary of the run:")
     report.PrintSummary()
 }

@@ -87,5 +87,10 @@ func CreatePullRequest(repoSlug, branch, version string) error {
 	}
 
 	_, _, err := client.PullRequests.Create(ctx, owner, repo, pr)
-	return fmt.Errorf("error creating pull request: %w", err)
+	
+	if err != nil {
+		return fmt.Errorf("error creating pull request: %w", err)
+	}
+
+	return nil
 }

@@ -70,7 +70,7 @@ func Execute(repoName string, repoUrl string, sdkVersion string, wg *sync.WaitGr
 		return
 	}
 
-	log.Printf("> 🏁 Github PR created!")
+	log.Printf("> 🏁 Github PR created for %s!", repoName)
 	reportWriter.Add(repoName, report.StatusUpdated, nil)
 	println()
 
