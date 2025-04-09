@@ -41,4 +41,6 @@ func (r *RunReport) PrintSummary() {
 			fmt.Printf("❌ %s failed: %s\n", r.RepoName, r.Error)
 		}
 	}
+
+	println()
 }

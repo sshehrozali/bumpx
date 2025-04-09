@@ -49,4 +49,6 @@ func main() {
 
     println()
     log.Println("> 🎉 All repositories processed.")
+
+    report.PrintSummary()
 }
