@@ -36,6 +36,16 @@ func CloneOrPull(repoSlug, path string) error {
 	return exec.Command("git", "-C", path, "pull").Run()
 }
 
+func BranchExistsRemote(path, branch string) (bool, error) {
+    cmd := exec.Command("git", "ls-remote", "--heads", "origin", branch)
+    cmd.Dir = path
+    out, err := cmd.Output()
+    if err != nil {
+        return false, err
+    }
+    return len(out) > 0, nil
+}
+
 func CreateBranch(path, branch string) error {
 	cmd := exec.Command("git", "checkout", "-b", branch)
 	cmd.Dir = path
