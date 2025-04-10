@@ -35,6 +35,7 @@ var repos = map[string]string{
     "care-aggregator-service": "bazaartechnologies/care-aggregator-service",
     "invoice-service": "bazaartechnologies/invoice-service",
     "inventory-audit": "bazaartechnologies/inventory-audit",
+    "journey-service": "bazaartechnologies/journey-service",
 }
 
 func main() {
@@ -83,7 +84,7 @@ func main() {
     go util.StartSpinner(done)
 
     // POST slack message
-    err := notifier.SendSlackNotification("", slackMessage)
+    err := notifier.SendSlackNotification("https://hooks.slack.com/services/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", slackMessage)
 
     close(done) // stop loading spinner
 
