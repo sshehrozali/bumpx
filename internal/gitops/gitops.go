@@ -68,7 +68,7 @@ func CommitAndPush(path, branch, version string) error {
 	return nil
 }
 
-func CreatePullRequest(repoSlug, branch, version string) error {
+func CreatePullRequest(repoSlug, branch, version string) (createdPullRequestUrl string, err error) {
 	ctx := context.Background()
 	token := os.Getenv("GITHUB_TOKEN")
 	ts := oauth2.StaticTokenSource(&oauth2.Token{AccessToken: token})
@@ -79,18 +79,18 @@ func CreatePullRequest(repoSlug, branch, version string) error {
 	owner := parts[0]
 	repo := parts[1]
 
-	pr := &github.NewPullRequest{
+	pullRequest := &github.NewPullRequest{
 		Title: github.String(fmt.Sprintf("chore: bump platform-sdk to %s", version)),
 		Head:  github.String(branch),
 		Base:  github.String("master"),
 		Body:  github.String("Auto-generated bump to platform-sdk v" + version),
 	}
 
-	_, _, err := client.PullRequests.Create(ctx, owner, repo, pr)
+	created, _, err := client.PullRequests.Create(ctx, owner, repo, pullRequest)
 	
 	if err != nil {
-		return fmt.Errorf("error creating pull request: %w", err)
+		return "", fmt.Errorf("error creating pull request: %w", err)
 	}
 
-	return nil
+	return created.GetHTMLURL(), nil
 }

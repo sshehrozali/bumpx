@@ -15,15 +15,16 @@ const (
 type RepoResult struct {
     RepoName   string
     Status RepoStatus
-    Error  string // if failed
+    Error  string
+	PullRequestURL string
 }
 
 type RunReport struct {
     Results []RepoResult
 }
 
-func (r *RunReport) Add(repoName string, status RepoStatus, err error) {
-    result := RepoResult{RepoName: repoName, Status: status}
+func (r *RunReport) Add(repoName string, status RepoStatus, err error, prUrl string) {
+    result := RepoResult{RepoName: repoName, Status: status, PullRequestURL: prUrl}
     if err != nil {
         result.Error = err.Error()
     }
