@@ -11,7 +11,7 @@ func StartSpinner(done chan struct{}) {
     for {
         select {
         case <-done:
-            fmt.Print("\r✅ Slack notification sent!         \n")
+            fmt.Print("\r✅ Slack notification sent!         \n\n")
             return
         default:
             fmt.Printf("\r📡 Sending Slack notification... %c", spinner[i%len(spinner)])

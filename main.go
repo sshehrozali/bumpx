@@ -80,7 +80,7 @@ func main() {
     slackMessage := notifier.FormatSlackMessage(*sdkVersion, report.Results)
 
     done := make(chan struct{}) // start loading spinner
-    util.StartSpinner(done)
+    go util.StartSpinner(done)
 
     // POST slack message
     err := notifier.SendSlackNotification("", slackMessage)
@@ -88,6 +88,6 @@ func main() {
     close(done) // stop loading spinner
 
     if err != nil {
-        log.Printf("⚠️ Failed to send Slack message: %v", err)
+        log.Printf("⚠️ Failed to send Slack message: %v\n\n", err)
     }
 }
