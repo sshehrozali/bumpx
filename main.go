@@ -70,5 +70,7 @@ func main() {
     log.Println("> 🎉 All repositories processed.")
 
     log.Println("> 📊 Summary of the run:")
+
+    println()
     report.PrintSummary()
 }
