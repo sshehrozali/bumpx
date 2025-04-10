@@ -12,12 +12,13 @@ import (
 )
 
 func CloneOrPull(repoName string, repoSlug string, path string) error {
-	token := os.Getenv("GITHUB_TOKEN")
-	if token == "" {
-		return fmt.Errorf("GITHUB_TOKEN is not set")
-	}
+	// TODO: replace with bz-bot token
+	// token := os.Getenv("GITHUB_TOKEN")
+	// if token == "" {
+	// 	return fmt.Errorf("GITHUB_TOKEN is not set")
+	// }
 
-	repoURL := fmt.Sprintf("https://%s@github.com/%s.git", token, repoSlug)
+	repoURL := fmt.Sprintf("https://%s@github.com/%s.git", "REMOVED", repoSlug)
 
 	if _, err := os.Stat(path); os.IsNotExist(err) {
 		fmt.Println("> ⏳ Cloning", repoName)
