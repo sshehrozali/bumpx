@@ -1,13 +1,15 @@
 package main
 
 import (
-    "flag"
-    "log"
-    "sync"
-    "os"
+	"flag"
+	"log"
+	"os"
+	"sync"
 
-    "github.com/bazaartechnologies/sdk-version-bumper/internal/workflow"
-    "github.com/bazaartechnologies/sdk-version-bumper/internal/report"
+	"github.com/bazaartechnologies/sdk-version-bumper/internal/notifier"
+	"github.com/bazaartechnologies/sdk-version-bumper/internal/report"
+	"github.com/bazaartechnologies/sdk-version-bumper/internal/util"
+	"github.com/bazaartechnologies/sdk-version-bumper/internal/workflow"
 )
 
 var repos = map[string]string{
@@ -73,4 +75,19 @@ func main() {
 
     println()
     report.PrintSummary()
+
+    // format slack message
+    slackMessage := notifier.FormatSlackMessage(*sdkVersion, report.Results)
+
+    done := make(chan struct{}) // start loading spinner
+    util.StartSpinner(done)
+
+    // POST slack message
+    err := notifier.SendSlackNotification("", slackMessage)
+
+    close(done) // stop loading spinner
+
+    if err != nil {
+        log.Printf("⚠️ Failed to send Slack message: %v", err)
+    }
 }
