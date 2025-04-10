@@ -12,7 +12,7 @@ import (
 )
 
 func CloneOrPull(repoName string, repoSlug string, path string) error {
-	// TODO: replace with bz-bot token
+	// TODO: replace with bz-autobot token
 	// token := os.Getenv("GITHUB_TOKEN")
 	// if token == "" {
 	// 	return fmt.Errorf("GITHUB_TOKEN is not set")
