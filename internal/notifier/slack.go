@@ -4,6 +4,10 @@ import (
     "bytes"
     "encoding/json"
     "net/http"
+	"strings"
+	"fmt"
+
+    "github.com/bazaartechnologies/sdk-version-bumper/internal/report"
 )
 
 func SendSlackNotification(webhookURL string, message string) error {
@@ -20,4 +24,46 @@ func SendSlackNotification(webhookURL string, message string) error {
     defer resp.Body.Close()
 
     return nil
+}
+
+func FormatSlackMessage(version string, results []report.RepoResult) string {
+    var updated, skipped, failed []string
+
+    for _, r := range results {
+        switch r.Status {
+        case report.StatusUpdated:
+            updated = append(updated, "- "+r.RepoName)
+        case report.StatusSkipped:
+            skipped = append(skipped, "- "+r.RepoName)
+        case report.StatusFailed:
+            failed = append(failed, "- "+r.RepoName+" ("+r.Error+")")
+        }
+    }
+
+    msg := "📦 *SDK Version Bump Report* (`v" + version + "`)\n\n"
+
+    if len(updated) > 0 {
+			msg += "✅ *Updated:*\n"
+			for _, r := range results {
+				if r.Status == report.StatusUpdated {
+					if r.PullRequestURL != "" {
+						msg += fmt.Sprintf("- <%s|%s>\n", r.PullRequestURL, r.RepoName)
+					} else {
+						msg += "- " + r.RepoName + "\n"
+					}
+				}
+			}
+			
+			msg += "\n"		
+    }
+
+    if len(skipped) > 0 {
+        msg += "⚠️ *Skipped:*\n" + strings.Join(skipped, "\n") + "\n\n"
+    }
+
+    if len(failed) > 0 {
+        msg += "❌ *Failed:*\n" + strings.Join(failed, "\n") + "\n\n"
+    }
+
+    return msg
 }
