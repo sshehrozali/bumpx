@@ -35,7 +35,7 @@ func main() {
 
 	log.Printf("👉 Running in mode: %s with SDK version: %s\n", *mode, *sdkVersion)
 
-	repos, err := gitops.FetchSpringBootRepos()
+	repos, err := gitops.FetchSpringBootRepos(GITHUB_TOKEN)
 	if err != nil {
 		log.Fatalf("❌ Failed to fetch Spring Boot repos: %v", err)
 	}
