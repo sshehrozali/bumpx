@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"log"
 	"os"
-	"sync"
 	"strings"
+	"sync"
 
 	"github.com/bazaartechnologies/sdk-version-bumper/internal/gitops"
 	"github.com/bazaartechnologies/sdk-version-bumper/internal/notifier"
@@ -44,6 +44,16 @@ func main() {
 	}
 	fmt.Println()
 
+	// Prompt user to continue
+	var confirm string
+	fmt.Print("❓ Do you want to continue bumping versions? (y/n): ")
+	fmt.Scanln(&confirm)
+
+	if confirm != "y" && confirm != "Y" {
+		fmt.Println("❌ Operation cancelled by user.")
+		os.Exit(0)
+	}
+	
 	// Declared waitgroup and report
 	var wg sync.WaitGroup
 	var report report.RunReport
@@ -51,9 +61,9 @@ func main() {
 	for _, repoUrl := range repos {
 		parts := strings.Split(repoUrl, "/")
 		repoName := parts[len(parts)-1]
-	
+
 		wg.Add(1)
-	
+
 		go workflow.Execute(repoName, repoUrl, *sdkVersion, &report, &wg)
 	}
 
