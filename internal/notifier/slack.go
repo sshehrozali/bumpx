@@ -10,7 +10,20 @@ import (
     "github.com/bazaartechnologies/sdk-version-bumper/internal/report"
 )
 
-func SendSlackNotification(webhookURL string, message string) error {
+func SendSlackNotification(message string, mode string) error {
+    var webhookURL string
+
+    switch mode {
+    case "dev":
+        // internal-tools-alerts channel
+        webhookURL = "https://hooks.slack.com/services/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"
+    
+    case "live":
+        // dev-platform channel
+        webhookURL = "https://hooks.slack.com/services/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"
+    }
+
+
     payload := map[string]string{"text": message}
     b, _ := json.Marshal(payload)
 

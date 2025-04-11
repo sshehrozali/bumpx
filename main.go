@@ -5,6 +5,7 @@ import (
 	"log"
 	"os"
 	"sync"
+    "fmt"
 
 	"github.com/bazaartechnologies/sdk-version-bumper/internal/notifier"
 	"github.com/bazaartechnologies/sdk-version-bumper/internal/report"
@@ -41,12 +42,21 @@ var repos = map[string]string{
 
 func main() {
     sdkVersion := flag.String("version", "", "New SDK version to apply (e.g. 1.4.3)")
+    mode := flag.String("mode", "dev", "Mode to run in: dev or live")
+
     flag.Parse()
 
     if *sdkVersion == "" {
-        log.Printf("Please provide --version")
+        fmt.Println("❌ Please provide --version")
         os.Exit(1)
     }
+
+    if *mode != "dev" && *mode != "live" {
+        fmt.Println("❌ Invalid --mode (must be 'dev' or 'live')")
+        os.Exit(1)
+    }
+
+    log.Printf("👉 Running in mode: %s with SDK version: %s\n", *mode, *sdkVersion)
 
     // Declared waitgroup and report
     var wg sync.WaitGroup
@@ -85,7 +95,7 @@ func main() {
     go util.StartSpinner(done)
 
     // POST slack message
-    err := notifier.SendSlackNotification("https://hooks.slack.com/services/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", slackMessage)
+    err := notifier.SendSlackNotification(slackMessage, *mode)
 
     close(done) // stop loading spinner
 
