@@ -78,5 +78,7 @@ func FormatSlackMessage(version string, results []report.RepoResult) string {
         msg += "❌ *Failed:*\n" + strings.Join(failed, "\n") + "\n\n"
     }
 
+    msg += "\n<@S02CYCRKBCL>"
+
     return msg
 }
