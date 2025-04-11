@@ -60,7 +60,12 @@ func main() {
 	var wg sync.WaitGroup
 	var report report.RunReport
 
-	for _, repoUrl := range repos {
+	for i, repoUrl := range repos {
+
+		if i >= 5 {
+			break
+		}
+
 		parts := strings.Split(repoUrl, "/")
 		repoName := parts[len(parts)-1]
 

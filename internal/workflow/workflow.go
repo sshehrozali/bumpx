@@ -64,7 +64,7 @@ func Execute(GITHUB_TOKEN string, repoName string, repoUrl string, sdkVersion st
 
 	log.Printf("> ✅ Commit pushed...")
 
-	pullRequestUrl, err := gitops.CreatePullRequest(repoUrl, branch, sdkVersion, GITHUB_TOKEN)
+	pullRequestUrl, err := gitops.CreatePullRequest(GITHUB_TOKEN, repoUrl, branch, sdkVersion)
 
 	if err != nil {
 		log.Printf("> ❌ GitHub PR creation failed: %v", err)
