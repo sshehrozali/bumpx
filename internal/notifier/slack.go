@@ -40,7 +40,7 @@ func SendSlackNotification(message string, mode string) error {
 }
 
 func FormatSlackMessage(version string, results []report.RepoResult) string {
-    var updated, skipped, failed []string
+    var updated, skipped []string
 
     for _, r := range results {
         switch r.Status {
@@ -48,8 +48,6 @@ func FormatSlackMessage(version string, results []report.RepoResult) string {
             updated = append(updated, "- "+r.RepoName)
         case report.StatusSkipped:
             skipped = append(skipped, "- "+r.RepoName)
-        case report.StatusFailed:
-            failed = append(failed, "- "+r.RepoName+" ("+r.Error+")")
         }
     }
 
@@ -74,12 +72,7 @@ func FormatSlackMessage(version string, results []report.RepoResult) string {
         msg += "⚠️ *Skipped (PR already exists!):*\n" + strings.Join(skipped, "\n") + "\n\n"
     }
 
-    if len(failed) > 0 {
-        msg += "❌ *Failed:*\n" + strings.Join(failed, "\n") + "\n\n"
-    }
-
     msg += "\n<!subteam^S02CYCRKBCL>"
-
 
     return msg
 }
