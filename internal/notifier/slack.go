@@ -51,7 +51,7 @@ func FormatSlackMessage(version string, results []report.RepoResult) string {
         }
     }
 
-    msg := "📦 *Platform SDK Version Bump Report* (`v" + version + "`)\n\n"
+    msg := "📦 *Platform SDK Version Released 🚀* (`v" + version + "`)\n\n"
 
     if len(updated) > 0 {
 			msg += "✅ *Updated:*\n"
@@ -69,7 +69,7 @@ func FormatSlackMessage(version string, results []report.RepoResult) string {
     }
 
     if len(skipped) > 0 {
-        msg += "⚠️ *Skipped (PR already exists!):*\n" + strings.Join(skipped, "\n") + "\n\n"
+        msg += "⚠️ *Skipped (PR already exists):*\n" + strings.Join(skipped, "\n") + "\n\n"
     }
 
     msg += "\n<!subteam^S02CYCRKBCL>"
