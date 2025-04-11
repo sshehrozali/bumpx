@@ -1,16 +1,16 @@
 package workflow
 
 import (
-    "log"
-    "path/filepath"
+	"log"
+	"path/filepath"
 	"sync"
 
-    "github.com/bazaartechnologies/sdk-version-bumper/internal/gitops"
-    "github.com/bazaartechnologies/sdk-version-bumper/internal/util"
+	"github.com/bazaartechnologies/sdk-version-bumper/internal/gitops"
 	"github.com/bazaartechnologies/sdk-version-bumper/internal/report"
+	"github.com/bazaartechnologies/sdk-version-bumper/internal/util"
 )
 
-func Execute(repoName string, repoUrl string, sdkVersion string, wg *sync.WaitGroup, reportWriter *report.RunReport) {
+func Execute(repoName string, repoUrl string, sdkVersion string, reportWriter *report.RunReport, wg *sync.WaitGroup) {
 	defer wg.Done()
 
 	localPath := filepath.Join("repos", repoName)
@@ -27,7 +27,7 @@ func Execute(repoName string, repoUrl string, sdkVersion string, wg *sync.WaitGr
 
 	exists, err := gitops.BranchExistsRemote(localPath, branch)
 
-	if (err != nil) {
+	if err != nil {
 		log.Printf("> ❌ Error while checking branch on remote origin for %s: %v", repoName, err)
 		reportWriter.Add(repoName, report.StatusFailed, err, "")
 		return
