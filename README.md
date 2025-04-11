@@ -22,6 +22,9 @@ Instead of asking 70+ teams to update their SDK versions manually, `bumpx` does 
 ## ⚙️ Features
 
 - ✅ Parses and modifies `pom.xml` with new SDK version
+- ✅ Supports `--mode dev` and `--mode live`:
+  - `dev`: Sends Slack messages to a test channel
+  - `live`: Sends messages to the real engineering channel
 - ✅ Supports direct `<version>` and property-based versioning
 - ✅ Opens GitHub PRs for each repo
 - ✅ Avoids duplication — skips if branch or PR already exists
