@@ -56,7 +56,7 @@ func Execute(GITHUB_TOKEN string, repoName string, repoUrl string, sdkVersion st
 
 	log.Printf("> ✅ POM file updated with platform-sdk version: %s", sdkVersion)
 
-	if err := gitops.CommitAndPush(GITHUB_TOKEN, localPath, branch, sdkVersion); err != nil {
+	if err := gitops.CommitAndPush(localPath, repoUrl, branch, sdkVersion, GITHUB_TOKEN); err != nil {
 		log.Printf("> ❌ Git commit/push failed for %s: %v", repoName, err)
 		reportWriter.Add(repoName, report.StatusFailed, err, "")
 		return

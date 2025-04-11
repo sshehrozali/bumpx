@@ -6,7 +6,6 @@ import (
 	"os"
 	"os/exec"
 	"strings"
-	"path/filepath"
 
 	"github.com/google/go-github/v39/github"
 	"golang.org/x/oauth2"
@@ -47,11 +46,11 @@ func CreateBranch(path, branch string) error {
 	return cmd.Run()
 }
 
-func CommitAndPush(path, branch, version string, GITHUB_TOKEN string) error {
-	// Overwrite origin to use bot token for push
-	setRemote := exec.Command("git", "remote", "set-url", "origin",
-		fmt.Sprintf("https://%s@github.com/bazaartechnologies/%s.git", GITHUB_TOKEN, filepath.Base(path)),
-	)
+func CommitAndPush(path string, repoUrl string, branch string, version string, GITHUB_TOKEN string) error {
+	// Set remote using bot token (e.g. https://<token>@github.com/org/repo.git)
+	remoteURL := fmt.Sprintf("https://%s@github.com/%s.git", GITHUB_TOKEN, repoUrl)
+
+	setRemote := exec.Command("git", "remote", "set-url", "origin", remoteURL)
 	setRemote.Dir = path
 	if err := setRemote.Run(); err != nil {
 		return fmt.Errorf("failed to set remote with bot token: %w", err)
