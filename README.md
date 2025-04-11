@@ -51,3 +51,11 @@ export SLACK_WEBHOOK_URL=https://hooks.slack.com/services/...
 
 go run main.go --version [platform-sdk-version]
 ```
+
+### ⚙️ Build & Publish Binary (via Makefile)
+
+To build and publish the latest `bumpx` binary, just run:
+
+```bash
+make all
+```
