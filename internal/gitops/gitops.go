@@ -6,18 +6,13 @@ import (
 	"os"
 	"os/exec"
 	"strings"
+	"path/filepath"
 
 	"github.com/google/go-github/v39/github"
 	"golang.org/x/oauth2"
 )
 
 func CloneOrPull(repoName string, repoSlug string, path string, GITHUB_TOKEN string) error {
-	// TODO: replace with bz-autobot token
-	// token := os.Getenv("GITHUB_TOKEN")
-	// if token == "" {
-	// 	return fmt.Errorf("GITHUB_TOKEN is not set")
-	// }
-
 	repoURL := fmt.Sprintf("https://%s@github.com/%s.git", GITHUB_TOKEN, repoSlug)
 
 	if _, err := os.Stat(path); os.IsNotExist(err) {
@@ -52,26 +47,47 @@ func CreateBranch(path, branch string) error {
 	return cmd.Run()
 }
 
-func CommitAndPush(path, branch, version string) error {
+func CommitAndPush(path, branch, version string, GITHUB_TOKEN string) error {
+	// Overwrite origin to use bot token for push
+	setRemote := exec.Command("git", "remote", "set-url", "origin",
+		fmt.Sprintf("https://%s@github.com/bazaartechnologies/%s.git", GITHUB_TOKEN, filepath.Base(path)),
+	)
+	setRemote.Dir = path
+	if err := setRemote.Run(); err != nil {
+		return fmt.Errorf("failed to set remote with bot token: %w", err)
+	}
+
+	// Git identity env
+	env := os.Environ()
+	env = append(env,
+		"GIT_AUTHOR_NAME=bz-autobot",
+		"GIT_AUTHOR_EMAIL=bz-autobot@bazaar.com",
+		"GIT_COMMITTER_NAME=bz-autobot",
+		"GIT_COMMITTER_EMAIL=bz-autobot@bazaar.com",
+	)
+
 	cmds := [][]string{
 		{"git", "add", "pom.xml"},
 		{"git", "commit", "-m", fmt.Sprintf("chore: bump platform-sdk to %s", version)},
 		{"git", "push", "--set-upstream", "origin", branch},
 	}
-	for _, cmd := range cmds {
-		c := exec.Command(cmd[0], cmd[1:]...)
-		c.Dir = path
 
-		if err := c.Run(); err != nil {
+	for _, args := range cmds {
+		cmd := exec.Command(args[0], args[1:]...)
+		cmd.Dir = path
+		cmd.Env = env
+
+		if err := cmd.Run(); err != nil {
 			return fmt.Errorf("git commit/push failed: %w", err)
 		}
 	}
+
 	return nil
 }
 
 func CreatePullRequest(GITHUB_TOKEN string, repoSlug, branch, version string) (createdPullRequestUrl string, err error) {
 	ctx := context.Background()
-	
+
 	ts := oauth2.StaticTokenSource(&oauth2.Token{AccessToken: GITHUB_TOKEN})
 	tc := oauth2.NewClient(ctx, ts)
 	client := github.NewClient(tc)

@@ -16,7 +16,7 @@ import (
 )
 
 func main() {
-	GITHUB_TOKEN := "REMOVED"
+	BZ_AUTOBOT_GITHUB_TOKEN := "REMOVED"
 
 	sdkVersion := flag.String("version", "", "New SDK version to apply (e.g. 1.4.3)")
 	mode := flag.String("mode", "dev", "Mode to run in: dev or live")
@@ -35,7 +35,7 @@ func main() {
 
 	log.Printf("👉 Running in mode: %s with SDK version: %s\n", *mode, *sdkVersion)
 
-	repos, err := gitops.FetchSpringBootRepos(GITHUB_TOKEN)
+	repos, err := gitops.FetchSpringBootRepos(BZ_AUTOBOT_GITHUB_TOKEN)
 	if err != nil {
 		log.Fatalf("❌ Failed to fetch Spring Boot repos: %v", err)
 	}
@@ -71,7 +71,7 @@ func main() {
 
 		wg.Add(1)
 
-		go workflow.Execute(GITHUB_TOKEN, repoName, repoUrl, *sdkVersion, &report, &wg)
+		go workflow.Execute(BZ_AUTOBOT_GITHUB_TOKEN, repoName, repoUrl, *sdkVersion, &report, &wg)
 	}
 
 	// Block main() thread until all goroutines finishes
