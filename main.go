@@ -16,6 +16,8 @@ import (
 )
 
 func main() {
+	GITHUB_TOKEN := "REMOVED"
+
 	sdkVersion := flag.String("version", "", "New SDK version to apply (e.g. 1.4.3)")
 	mode := flag.String("mode", "dev", "Mode to run in: dev or live")
 
@@ -53,7 +55,7 @@ func main() {
 		fmt.Println("❌ Operation cancelled by user.")
 		os.Exit(0)
 	}
-	
+
 	// Declared waitgroup and report
 	var wg sync.WaitGroup
 	var report report.RunReport
@@ -64,7 +66,7 @@ func main() {
 
 		wg.Add(1)
 
-		go workflow.Execute(repoName, repoUrl, *sdkVersion, &report, &wg)
+		go workflow.Execute(GITHUB_TOKEN, repoName, repoUrl, *sdkVersion, &report, &wg)
 	}
 
 	// Block main() thread until all goroutines finishes

@@ -10,12 +10,12 @@ import (
 	"github.com/bazaartechnologies/sdk-version-bumper/internal/util"
 )
 
-func Execute(repoName string, repoUrl string, sdkVersion string, reportWriter *report.RunReport, wg *sync.WaitGroup) {
+func Execute(GITHUB_TOKEN string, repoName string, repoUrl string, sdkVersion string, reportWriter *report.RunReport, wg *sync.WaitGroup) {
 	defer wg.Done()
 
 	localPath := filepath.Join("repos", repoName)
 
-	if err := gitops.CloneOrPull(repoName, repoUrl, localPath); err != nil {
+	if err := gitops.CloneOrPull(repoName, repoUrl, localPath, GITHUB_TOKEN); err != nil {
 		log.Printf("❌ Git clone/pull failed for %s: %v", repoName, err)
 		reportWriter.Add(repoName, report.StatusFailed, err, "")
 		return
@@ -64,7 +64,7 @@ func Execute(repoName string, repoUrl string, sdkVersion string, reportWriter *r
 
 	log.Printf("> ✅ Commit pushed...")
 
-	pullRequestUrl, err := gitops.CreatePullRequest(repoUrl, branch, sdkVersion)
+	pullRequestUrl, err := gitops.CreatePullRequest(repoUrl, branch, sdkVersion, GITHUB_TOKEN)
 
 	if err != nil {
 		log.Printf("> ❌ GitHub PR creation failed: %v", err)

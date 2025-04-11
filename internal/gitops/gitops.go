@@ -11,14 +11,14 @@ import (
 	"golang.org/x/oauth2"
 )
 
-func CloneOrPull(repoName string, repoSlug string, path string) error {
+func CloneOrPull(repoName string, repoSlug string, path string, GITHUB_TOKEN string) error {
 	// TODO: replace with bz-autobot token
 	// token := os.Getenv("GITHUB_TOKEN")
 	// if token == "" {
 	// 	return fmt.Errorf("GITHUB_TOKEN is not set")
 	// }
 
-	repoURL := fmt.Sprintf("https://%s@github.com/%s.git", "REMOVED", repoSlug)
+	repoURL := fmt.Sprintf("https://%s@github.com/%s.git", GITHUB_TOKEN, repoSlug)
 
 	if _, err := os.Stat(path); os.IsNotExist(err) {
 		fmt.Println("> ⏳ Cloning", repoName)
@@ -69,10 +69,10 @@ func CommitAndPush(path, branch, version string) error {
 	return nil
 }
 
-func CreatePullRequest(repoSlug, branch, version string) (createdPullRequestUrl string, err error) {
+func CreatePullRequest(GITHUB_TOKEN string, repoSlug, branch, version string) (createdPullRequestUrl string, err error) {
 	ctx := context.Background()
-	token := os.Getenv("GITHUB_TOKEN")
-	ts := oauth2.StaticTokenSource(&oauth2.Token{AccessToken: token})
+	
+	ts := oauth2.StaticTokenSource(&oauth2.Token{AccessToken: GITHUB_TOKEN})
 	tc := oauth2.NewClient(ctx, ts)
 	client := github.NewClient(tc)
 

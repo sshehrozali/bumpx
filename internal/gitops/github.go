@@ -26,9 +26,8 @@ var excludedRepos = map[string]struct{}{
 
 // FetchSpringBootRepos returns a deduplicated list of repo full_names
 // where platform-sdk is used in a pom.xml file in the bazaartechnologies org
-func FetchSpringBootRepos() ([]string, error) {
-	token := "REMOVED"
-	if token == "" {
+func FetchSpringBootRepos(GITHUB_TOKEN string) ([]string, error) {
+	if GITHUB_TOKEN == "" {
 		return nil, fmt.Errorf("GITHUB_TOKEN is not set")
 	}
 
@@ -46,7 +45,7 @@ func FetchSpringBootRepos() ([]string, error) {
 		if err != nil {
 			return nil, fmt.Errorf("failed to build request: %w", err)
 		}
-		req.Header.Set("Authorization", "Bearer "+token)
+		req.Header.Set("Authorization", "Bearer "+GITHUB_TOKEN)
 		req.Header.Set("Accept", "application/vnd.github.text-match+json")
 
 		resp, err := http.DefaultClient.Do(req)
