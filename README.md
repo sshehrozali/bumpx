@@ -2,9 +2,7 @@
 
 **bumpx** is a Go-based CLI tool that automates version propagation of the internal developer SDK across all internal Spring Boot microservices for dev teams.
 
-📘 [View documentation on Notion](https://www.notion.so/bazaar-app/bumpx-Internal-SDK-Version-Bumper-1d2c0265ac64800089dcd0b644e3fb24?pvs=4)
-
-Whenever the platform engineering team publishes a new version of `platform-sdk`, **bumpx**:
+Whenever the platform engineering team publishes a new version of internal SDK, **bumpx**:
 
 - 🔍 Identifies all consumer repos using the SDK
 - ✍️ Updates the version in their `pom.xml`
