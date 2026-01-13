@@ -1,6 +1,6 @@
 module github.com/bazaartechnologies/sdk-version-bumper
 
-go 1.23.0
+go 1.24.0
 
 toolchain go1.24.1
 
@@ -11,6 +11,6 @@ require (
 
 require (
 	github.com/google/go-querystring v1.1.0 // indirect
-	golang.org/x/crypto v0.0.0-20210817164053-32db794688a5 // indirect
+	golang.org/x/crypto v0.45.0 // indirect
 	golang.org/x/oauth2 v0.29.0
 )
